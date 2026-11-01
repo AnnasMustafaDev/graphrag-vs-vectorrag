@@ -45,7 +45,7 @@ def test_full_run_writes_rows_and_summary(smoke_cfg):
     assert (out / "oracle.jsonl").exists()
     summary = json.loads((out / "summary.json").read_text())
     assert summary["meta"]["questions"] == len(ds.questions)
-    multi = next(r for r in rows if r["qtype"] == "multi_hop")
+    multi = next(r for r in rows if r["value"] == "multi_hop")
     assert multi["recall@5"] == 1.0  # the oracle always retrieves the gold passages
 
 
@@ -60,3 +60,9 @@ def test_global_questions_get_the_long_answer_rule():
 
     q = Question(id="g", text="Main themes?", qtype=QuestionType.GLOBAL)
     assert LONG_RULE in build_prompt(q, Retrieved())
+
+
+def test_summary_has_judge_and_source_breakdown(smoke_cfg):
+    rows = run(smoke_cfg, load_dataset(smoke_cfg.data))
+    assert {r["group"] for r in rows} == {"all", "qtype", "source"}
+    assert "judge" in rows[0]  # the fake judge always says "incorrect", but the column must exist

@@ -32,9 +32,11 @@ class Neo4jConfig(BaseModel):
 
 
 class DataConfig(BaseModel):
-    source: str = "fixture"  # "fixture", "hipporag2:musique", ...
+    source: str = "fixture"  # "fixture" or "dev" (MuSiQue + 2WikiMultiHopQA + PopQA sample)
+    per_dataset: int = 100  # questions sampled from each benchmark for the dev set
     max_questions: int | None = None
     seed: int = 13
+    data_dir: Path = Path("data")
 
 
 class RetrievalConfig(BaseModel):

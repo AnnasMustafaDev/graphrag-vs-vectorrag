@@ -13,12 +13,12 @@ def load_dataset(cfg: DataConfig) -> Dataset:
         from grvr.data.fixture import fixture_dataset
 
         ds = fixture_dataset()
-    elif cfg.source.startswith("hipporag2:"):
-        from grvr.data.hipporag2 import load_hipporag2
+    elif cfg.source == "dev":
+        from grvr.data.hipporag2 import build_dev_set
 
-        ds = load_hipporag2(cfg.source.split(":", 1)[1])
+        ds = build_dev_set(cfg.data_dir, cfg.per_dataset, cfg.seed)
     else:
-        raise ValueError(f"Unknown data source {cfg.source!r}")
+        raise ValueError(f"Unknown data source {cfg.source!r}; use fixture or dev")
     return subsample(ds, cfg.max_questions, cfg.seed)
 
 

@@ -1,0 +1,10 @@
+# The tiny invented corpus with a real model: a quick, almost free end-to-end check.
+name: fixture
+llm:
+  provider: openai
+  model: gpt-4o-mini
+embed:
+  model: text-embedding-3-small
+data:
+  source: fixture
+pipelines: [oracle]

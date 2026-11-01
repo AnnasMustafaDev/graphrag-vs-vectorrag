@@ -1,4 +1,4 @@
-# Development run: the tiny built-in corpus, GPT-4o mini, the oracle ceiling.
+# Dev set: 100 MuSiQue + 100 2WikiMultiHopQA + 100 PopQA questions, their paragraphs pooled (about 2,700).
 name: dev
 llm:
   provider: openai
@@ -6,7 +6,9 @@ llm:
 embed:
   model: text-embedding-3-small
 data:
-  source: fixture
+  source: dev
+  per_dataset: 100
+  seed: 13
 retrieval:
   top_k: 5
   context_token_budget: 4000

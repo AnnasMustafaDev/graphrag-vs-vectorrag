@@ -25,6 +25,8 @@ class Question(BaseModel):
     qtype: QuestionType
     answers: list[str] = Field(default_factory=list)  # accepted gold answers; empty for global questions
     gold_passage_ids: list[str] = Field(default_factory=list)
+    source: str = ""  # dataset it came from, e.g. "musique"; results are also broken down by source
+    meta: dict = Field(default_factory=dict)  # e.g. hops or the dataset's own question type
 
 
 class Corpus(BaseModel):

@@ -13,7 +13,7 @@ from grvr.config import RunConfig
 from grvr.embed import Embedder
 from grvr.llm import LLM, make_llm
 from grvr.store import Store
-from grvr.types import Dataset, Passage, Question, Retrieved
+from grvr.types import Dataset, Passage, Question, Retrieved, Usage
 
 CHARS_PER_TOKEN = 4  # rough, model-independent estimate used only for the shared context budget
 
@@ -29,8 +29,20 @@ class Services:
         return make_llm(self.cfg.llm, self.cfg.cache_dir)
 
     @cached_property
+    def judge(self) -> LLM:
+        """A separate LLM object, so grading never counts towards a pipeline's own cost."""
+        return make_llm(self.cfg.judge_llm, self.cfg.cache_dir)
+
+    @cached_property
     def embedder(self) -> Embedder:
         return Embedder(self.cfg.embed, self.cfg.cache_dir)
+
+    def spend(self) -> Usage:
+        """Everything the pipelines have spent so far: LLM calls plus embedding calls."""
+        total = self.llm.total.model_copy()
+        if "embedder" in self.__dict__:
+            total.add(self.embedder.total)
+        return total
 
     @cached_property
     def store(self) -> Store:
