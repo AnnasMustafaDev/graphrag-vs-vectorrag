@@ -2,7 +2,7 @@
 
 Graph model (filled in by the indexing stages):
   (:Passage {id, title, text, corpus})              every source passage
-  (:Chunk {id, text, corpus, embedding})             vector pipelines' chunks, -[:PART_OF]-> (:Passage)
+  (:Chunk:FixedChunk|SemanticChunk {id, text, corpus, embedding})  -[:PART_OF]-> (:Passage)
   (:Entity {id, name, type, description, corpus})    extracted entities
   (:Entity)-[:REL {type, evidence}]->(:Entity)       extracted relations
   (:Passage)-[:MENTIONS]->(:Entity)
@@ -50,14 +50,10 @@ class Store:
         except Exception:
             return False
 
-    def setup_schema(self, embedding_dim: int) -> None:
+    def setup_schema(self) -> None:
+        """Constraints shared by every pipeline. Vector indexes are created with their chunks."""
         for statement in SCHEMA:
             self.run(statement)
-        self.run(
-            "CREATE VECTOR INDEX chunk_embedding IF NOT EXISTS FOR (c:Chunk) ON (c.embedding) "
-            "OPTIONS {indexConfig: {`vector.dimensions`: $dim, `vector.similarity_function`: 'cosine'}}",
-            dim=embedding_dim,
-        )
 
     def clear_corpus(self, corpus: str) -> None:
         """Delete everything indexed for one corpus, in batches so large graphs don't exhaust memory."""

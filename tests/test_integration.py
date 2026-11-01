@@ -33,7 +33,7 @@ def test_embeddings_are_unit_length(cfg, tmp_path):
     assert abs(float((vecs[0] ** 2).sum()) - 1.0) < 1e-3
 
 
-def test_local_model_answers_from_context(cfg, tmp_path):
+def test_model_answers_from_context(cfg, tmp_path):
     from grvr.answer import answer
     from grvr.data.fixture import fixture_dataset
     from grvr.llm import make_llm
@@ -43,4 +43,4 @@ def test_local_model_answers_from_context(cfg, tmp_path):
     llm = make_llm(cfg.llm, tmp_path)
     q = next(q for q in ds.questions if q.id == "q4")
     result = answer(llm, q, Retrieved(passages=[ds.corpus.by_id()["p7"]]))
-    assert "flower" in result.text.lower()
+    assert "flower" in result.lower()

@@ -119,7 +119,12 @@ def summarize(name: str, rows: list[dict]) -> list[dict]:
 def run(cfg: RunConfig, dataset: Dataset) -> list[dict]:
     services = Services(cfg)
     out_dir = cfg.results_dir / cfg.name
+    # keep earlier results for pipelines not rerun this time, so pipelines can be run one at a time
+    previous = out_dir / "summary.json"
     summary: list[dict] = []
+    if previous.exists():
+        old_rows = json.loads(previous.read_text(encoding="utf-8"))["rows"]
+        summary = [r for r in old_rows if r["pipeline"] not in cfg.pipelines]
     try:
         for name in cfg.pipelines:
             summary += summarize(name, run_pipeline(name, dataset, services, out_dir))
