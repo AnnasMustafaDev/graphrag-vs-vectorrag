@@ -29,7 +29,7 @@ class Store:
         if not cfg.password:
             raise RuntimeError("NEO4J_PASSWORD is not set. Copy .env.example to .env and set it.")
         self.database = cfg.database
-        self.driver: Driver = GraphDatabase.driver(cfg.uri, auth=(cfg.user, cfg.password))
+        self.driver: Driver = GraphDatabase.driver(cfg.uri, auth=(cfg.user, cfg.password), connection_timeout=5)
 
     def close(self) -> None:
         self.driver.close()

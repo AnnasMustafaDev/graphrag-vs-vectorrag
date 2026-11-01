@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -67,15 +68,20 @@ def doctor(config: Path = typer.Option(DEFAULT_CONFIG, help="Run config YAML")) 
         report(has_key, "API credentials", "set ANTHROPIC_API_KEY or run `ant auth login`")
 
     typer.echo("Neo4j")
+    logging.getLogger("neo4j").setLevel(logging.CRITICAL)  # one clear line instead of retry noise
     try:
         from grvr.store import Store
 
         store = Store(cfg.neo4j)
-        report(True, store.ping())
-        report(store.has_gds(), "Graph Data Science plugin", "check NEO4J_PLUGINS in docker-compose.yml")
-        store.close()
+        try:
+            store.driver.verify_connectivity()  # fails fast, no retry loop
+            report(True, store.ping())
+            report(store.has_gds(), "Graph Data Science plugin", "check NEO4J_PLUGINS in docker-compose.yml")
+        finally:
+            store.close()
     except Exception as exc:  # report every connection problem the same friendly way
-        report(False, f"database at {cfg.neo4j.uri}", f"docker compose up -d  ({type(exc).__name__}: {exc})")
+        reason = str(exc).splitlines()[0][:120]
+        report(False, f"database at {cfg.neo4j.uri}", f"start Docker, then: docker compose up -d  ({reason})")
 
     typer.echo("All good." if ok else "Some checks failed; fix the items marked 'missing'.")
     raise typer.Exit(0 if ok else 1)
@@ -157,7 +163,8 @@ def _print_table(rows: list[dict]) -> None:
         cells = []
         for c in cols:
             v = r.get(c, "")
-            cells.append(f"{v:>14.3f}" if isinstance(v, float) else f"{v!s:>14}")
+            digits = 6 if c == "cost_per_q_usd" else 3  # per-question API costs are fractions of a cent
+            cells.append(f"{v:>14.{digits}f}" if isinstance(v, float) else f"{v!s:>14}")
         typer.echo("  ".join(cells))
 
 
