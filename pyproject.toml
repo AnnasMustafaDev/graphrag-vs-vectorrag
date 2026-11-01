@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grvr"
+version = "0.1.0"
+description = "GraphRAG vs vector RAG: five retrieval pipelines compared on quality, recall, latency and cost"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "neo4j==6.4.1",
+  "openai==3.42.0",
+  "pydantic==2.14.2",
+  "typer==0.27.3",
+  "PyYAML==6.0.3",
+  "rank-bm25==0.2.2",
+  "numpy==2.5.4",
+  "pandas==3.1.0",
+  "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+api = ["anthropic==2.3.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.3"]
+
+[project.scripts]
+grvr = "grvr.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs Neo4j running and OPENAI_API_KEY"]
+addopts = "-m 'not integration'"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501"]  # B008: typer declares options as defaults; long lines are left to ruff format

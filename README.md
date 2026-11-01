@@ -1,8 +1,8 @@
 # GraphRAG vs vector RAG
 
-**When does a knowledge graph actually beat vector search, and what does it cost?** Five retrieval pipelines, one corpus, one question set, one LLM, measured on answer quality, retrieval recall, latency and indexing cost. Runs locally on one laptop GPU, or with an API model.
+**When does a knowledge graph actually beat vector search, and what does it cost?** Five retrieval pipelines, one corpus, one question set, one LLM, measured on answer quality, retrieval recall, latency and indexing cost.
 
-> Status: planned. This README is the design; the code comes next.
+> Status: Phase 0 done (architecture, CLI, evaluation core, Neo4j setup). Pipelines come next. See [docs/architecture.md](docs/architecture.md).
 
 ## Why
 
@@ -41,9 +41,24 @@ Only public datasets.
 ## Stack
 
 * **Neo4j** (Docker) for the graph and its vector index; Graph Data Science for Leiden communities.
-* Local by default: Ollama for the LLM, a local embedding model, a local reranker. Optionally Claude through the API for extraction and judging.
+* GPT-4o mini (OpenAI) for extraction, summaries, answers and judging; OpenAI `text-embedding-3-small` for embeddings. Every call is cached on disk, so reruns cost nothing.
 * Python, one CLI: `index`, `ask`, `eval`, `report`.
 * **Obsidian export:** `export --obsidian` writes the extracted graph as a vault (one note per entity, `[[links]]` for relations), so you can explore it in Obsidian's graph view.
+
+## Quick start
+
+Needs Python 3.11+, Docker and an OpenAI API key.
+
+```bash
+python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env                                 # then set NEO4J_PASSWORD and OPENAI_API_KEY
+docker compose up -d                                 # Neo4j with Graph Data Science
+grvr doctor                                          # checks keys, models and the database (no paid calls)
+grvr eval --config configs/dev.yaml                  # tiny built-in corpus, a few cents at most
+```
+
+No key yet? `grvr eval --config configs/smoke.yaml` runs the whole flow with a fake model and no database.
 
 ## Planned output
 

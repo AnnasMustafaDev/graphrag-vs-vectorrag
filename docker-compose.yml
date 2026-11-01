@@ -1,0 +1,25 @@
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: grvr-neo4j
+    ports:
+      - "7474:7474" # browser UI: http://localhost:7474
+      - "7687:7687" # bolt, used by the code
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}
+      NEO4J_PLUGINS: '["graph-data-science"]' # Leiden community detection for GraphRAG global
+      NEO4J_server_memory_heap_max__size: 2G
+      NEO4J_server_memory_pagecache_size: 1G
+      NEO4J_dbms_security_procedures_unrestricted: gds.*
+    volumes:
+      - neo4j-data:/data
+      - neo4j-plugins:/plugins
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  neo4j-data:
+  neo4j-plugins:

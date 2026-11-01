@@ -1,0 +1,13 @@
+# Development run: the tiny built-in corpus, GPT-4o mini, the oracle ceiling.
+name: dev
+llm:
+  provider: openai
+  model: gpt-4o-mini
+embed:
+  model: text-embedding-3-small
+data:
+  source: fixture
+retrieval:
+  top_k: 5
+  context_token_budget: 4000
+pipelines: [oracle]

@@ -1,0 +1,9 @@
+# Offline smoke test: fake model, no API keys or Neo4j needed. Used by CI.
+name: smoke
+llm:
+  provider: fake
+  model: fake
+data:
+  source: fixture
+pipelines: [oracle]
+cache_dir: .cache/smoke
