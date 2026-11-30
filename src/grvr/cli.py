@@ -122,10 +122,22 @@ def evaluate(
 
 
 @app.command()
-def report(run_dir: Path = typer.Argument(..., help="A results/<run> folder")) -> None:
-    """Print the summary table of a finished run."""
+def report(
+    run_dir: Path = typer.Argument(..., help="A results/<run> folder"),
+    markdown: bool = typer.Option(False, "--markdown", help="Also write report.md with the results table"),
+    chart: Path = typer.Option(None, "--chart", help="Also save a quality-vs-cost chart (PNG) to this path"),
+) -> None:
+    """Print the summary table of a finished run, and optionally write a Markdown table and a chart."""
+    from grvr.report import markdown_table, quality_cost_chart
+
     data = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
     _print_table(data["rows"])
+    if markdown:
+        out = run_dir / "report.md"
+        out.write_text(markdown_table(data["rows"]), encoding="utf-8")
+        typer.echo(f"\nWrote {out}")
+    if chart:
+        typer.echo(f"Wrote {quality_cost_chart(data['rows'], chart)}")
 
 
 @app.command()
