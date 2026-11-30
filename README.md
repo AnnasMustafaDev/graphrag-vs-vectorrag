@@ -18,6 +18,8 @@ Most GraphRAG posts show one impressive answer. This one runs a fair comparison 
 | **Naive vector** | 0.63 (0.57 to 0.68) | 0.51 | 0.86 | 0.78 | 1.19 s | $0.16 |
 | **Hybrid vector** (strong baseline) | 0.64 (0.58 to 0.69) | 0.54 | 0.84 | 0.81 | 1.67 s | $0.47 |
 
+![Answer quality vs cost per pipeline, with 95% confidence intervals](docs/img/quality-vs-cost.png)
+
 What this shows so far:
 
 * **Lookups are solved.** Simple single-fact questions score the same as the oracle with plain vector search, so a graph has nothing to add there.
@@ -93,6 +95,15 @@ grvr report results/dev                              # the results table
 No key yet? `grvr eval --config configs/smoke.yaml` runs the whole flow with a fake model and no database.
 
 Other commands: `grvr ask "question" --pipeline hybrid` for a single question, `grvr pipelines` to list them, `grvr judge-check results/dev` to compare the judge with your own labels.
+
+### Reproduce the results above
+
+```bash
+grvr eval --config configs/dev.yaml                  # oracle, naive and hybrid on the 300-question dev set (seed 13)
+grvr report results/dev --markdown --chart docs/img/quality-vs-cost.png
+```
+
+`report --markdown` writes `results/dev/report.md` with the table in this README, and `--chart` draws the quality-vs-cost plot. The dev set is sampled with a fixed seed, the answer model runs at temperature 0 with a fixed seed, and every API call is cached, so a rerun gives the same numbers and costs nothing after the first run.
 
 ## Roadmap
 
